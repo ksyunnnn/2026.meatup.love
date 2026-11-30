@@ -6,6 +6,7 @@
 // links here (/mypage#contact).
 import { useState } from 'react'
 import { updateMyContact } from '@/lib/attendees'
+import { isFrozenError, FROZEN_MESSAGE } from '@/lib/frozen'
 
 const METHODS = [
   { value: 'LINE', emoji: '💬' },
@@ -53,7 +54,7 @@ export function ContactEditor({
       onSaved?.()
     } catch (err) {
       console.error(err)
-      setError('保存できなかった…もう一度ためしてね🙏')
+      setError(isFrozenError(err) ? FROZEN_MESSAGE : '保存できなかった…もう一度ためしてね🙏')
     } finally {
       setSaving(false)
     }

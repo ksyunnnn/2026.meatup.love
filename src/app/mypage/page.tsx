@@ -12,6 +12,7 @@ import { createInvite, listMyInvites, INVITE_QUOTA, type InviteWithToken } from 
 import { EVENT } from '@/lib/event'
 import { FeeSection, ContactSection } from '@/components/member-info'
 import { Loading, RetryNotice } from '@/components/load-state'
+import { alertIfFrozen } from '@/lib/frozen'
 
 const wrapCls =
   'flex min-h-dvh flex-col items-center gap-4 px-4 pt-[calc(2rem_+_env(safe-area-inset-top))] pb-[calc(2rem_+_env(safe-area-inset-bottom))]'
@@ -55,6 +56,7 @@ export default function MyPage() {
       setMyInvites(await listMyInvites(user.uid))
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setIssuing(false)
     }

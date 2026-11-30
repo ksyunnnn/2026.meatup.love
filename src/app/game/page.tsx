@@ -15,6 +15,7 @@ import { Loading, RetryNotice } from '@/components/load-state'
 import ExchangeTicket from '@/components/exchange-ticket'
 import QrScanner from '@/components/qr-scanner'
 import type { Special } from '@/lib/types'
+import { isFrozenError, FROZEN_MESSAGE } from '@/lib/frozen'
 
 const wrapCls =
   'flex min-h-dvh flex-col items-center gap-4 px-4 pt-[calc(1rem_+_env(safe-area-inset-top))] pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]'
@@ -115,8 +116,8 @@ export default function GamePage() {
           // A rare pull stays up until it's dismissed; see GainOverlay.
           if (!sp) setTimeout(() => setGain(null), 2400)
         }
-      } catch {
-        flash('うまくいきませんでした。もう一度')
+      } catch (err) {
+        flash(isFrozenError(err) ? FROZEN_MESSAGE : 'うまくいきませんでした。もう一度')
       } finally {
         setBusy(false)
       }

@@ -14,6 +14,7 @@ import TicketCard from '@/components/ticket-card'
 import ShareMenu from '@/components/share-menu'
 import { displayRole, expectationChars } from '@/lib/ticket'
 import { useTicketShare } from '@/lib/use-ticket-share'
+import { FROZEN_MESSAGE } from '@/lib/frozen'
 
 // Map a registration (createAttendee) failure to an honest, cause-specific
 // message. createAttendee runs a Firestore transaction, so failures surface as
@@ -25,10 +26,9 @@ function registerErrorMessage(err: unknown): string {
   const code = err instanceof FirebaseError ? err.code : ''
   switch (code) {
     case 'permission-denied':
-      // Rules rejected the write — most often the invite path (a bad/expired
-      // link, or an invite already used). This is the class that blocked the
-      // first invited guest. Steer them to a recoverable next step.
-      return '登録がはじかれたみたい…！招待リンクが古いか、すでに使われてるかも。リンクを発行しなおしてもらうか、運営に声かけてね🙏'
+      // Since the data freeze (issue #19, PR #20) the rules deny every write,
+      // so this is no longer an invite problem.
+      return FROZEN_MESSAGE
     case 'already-exists':
       return 'もう登録済みみたい！チケットを見にいってみてね🎟'
     case 'unavailable':

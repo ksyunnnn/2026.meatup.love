@@ -34,6 +34,7 @@ import {
   type AttendeeFormValues,
 } from '@/components/attendee-fields'
 import type { Attendee, AttendeeStatus } from '@/lib/types'
+import { alertIfFrozen, isFrozenError, FROZEN_MESSAGE } from '@/lib/frozen'
 
 // Roster-display lookups, derived from the single EXPECTATIONS source.
 const EXP_EMOJI: Record<string, string> = Object.fromEntries(
@@ -481,6 +482,7 @@ export default function AdminPage() {
       patch(uid, { status: 'approved', approvedAt: Timestamp.now(), approvedBy: user.uid })
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setBusy(null)
     }
@@ -494,6 +496,7 @@ export default function AdminPage() {
       patch(uid, { paid })
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setBusy(null)
     }
@@ -507,6 +510,7 @@ export default function AdminPage() {
       patch(uid, { gender: gender || undefined })
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setBusy(null)
     }
@@ -525,6 +529,7 @@ export default function AdminPage() {
       patch(a.id, { status: 'cancelled', cancelledAt: Timestamp.now(), cancelledFrom: from })
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setBusy(null)
     }
@@ -539,6 +544,7 @@ export default function AdminPage() {
       patch(a.id, { status: to, cancelledAt: undefined, cancelledFrom: undefined })
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setBusy(null)
     }
@@ -569,6 +575,7 @@ export default function AdminPage() {
       setShowAdd(false)
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setAdding(false)
     }
@@ -591,6 +598,7 @@ export default function AdminPage() {
       setMergeFor(null)
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setBusy(null)
     }
@@ -608,6 +616,7 @@ export default function AdminPage() {
       setInvites(list)
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setCreating(false)
     }
@@ -632,6 +641,7 @@ export default function AdminPage() {
       setInvites((prev) => prev.filter((i) => i.token !== inv.token))
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setBusy(null)
     }
@@ -650,6 +660,7 @@ export default function AdminPage() {
       )
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
     } finally {
       setBusy(null)
     }
@@ -744,8 +755,8 @@ export default function AdminPage() {
     try {
       await writeStats(attendees)
       setStatsMsg('公開データを更新しました')
-    } catch {
-      setStatsMsg('更新に失敗しました')
+    } catch (err) {
+      setStatsMsg(isFrozenError(err) ? FROZEN_MESSAGE : '更新に失敗しました')
     } finally {
       setStatsBusy(false)
     }

@@ -17,6 +17,7 @@ import {
   type AttendeeFormValues,
 } from '@/components/attendee-fields'
 import type { Attendee } from '@/lib/types'
+import { alertIfFrozen } from '@/lib/frozen'
 
 const wrapCls =
   'mx-auto grid max-w-[560px] gap-5 px-4 pb-10 pt-[calc(1.5rem_+_env(safe-area-inset-top))]'
@@ -124,6 +125,7 @@ function EditInner() {
       router.push('/admin')
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
       setSaving(false)
     }
   }
@@ -154,6 +156,7 @@ function EditInner() {
       router.push('/admin')
     } catch (err) {
       console.error(err)
+      alertIfFrozen(err)
       setDeleting(false)
     }
   }

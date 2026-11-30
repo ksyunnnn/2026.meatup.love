@@ -1,4 +1,4 @@
-# 現状と引き継ぎ（2026-07-31 更新）
+# 現状と引き継ぎ（2026-11-30 更新）
 
 ブランチ: `main` ＝ `origin`（push 済み）。本番(Pages/Firebase)は最新ビルド反映済み。
 デプロイは手動 `wrangler`（git 未連携）。今後も `main` で作業。
@@ -14,16 +14,33 @@
 
 サイトは引き続き稼働中（記録・共有用）。
 
+## アーカイブ化（2026-11-30・issue #19）
+
+2026-11-30 に本番をアーカイブ状態にした。経緯と各作業の宣言・報告は issue #19 のコメントが正本。
+- **データ凍結**：`firestore.rules` を全コレクション `allow write: if false` にして本番デプロイ（PR #20、`c2b3dcd`）。
+  - 参加者・管理者とも、アプリではログインと閲覧（read 規則は凍結前と同じ）だけができる。作成・変更・削除はできない。
+  - 管理者がデータを直すときは Firebase コンソールから行う（コンソールと Admin SDK はルールの対象外）。
+  - `/game`・`/live` などログインが必要なページは、ログインすれば凍結前と同じように見られる。
+- **凍結中の保存失敗の表示**：アプリで保存が拒否される（`permission-denied`）と「データは凍結されているため、保存できません。」を表示する（PR #21、`ad38689`、本番デプロイ済み）。
+  - 判定は `src/lib/frozen.ts` の `isFrozenError`。
+  - 対象画面は /admin・/admin/edit・/mypage・/register・/game。
+  - /admin/specials を開いたときに裏で走る書き込みは対象外で、失敗しても画面に出ない。
+- **新規アカウント作成の停止**：Identity Toolkit Admin API で `client.permissions.disabledUserSignup=true`。既存アカウントはログインできる。戻すときは同じ API で `false` を PATCH する。
+- **`2026.meatup.love` を追加**：Pages カスタムドメイン（CNAME `2026`→`meatup-2026.pages.dev`）と Firebase 認可ドメインに追加した。
+  - apex `meatup.love` も引き続き `meatup-2026` を表示している。apex に何を出すかは別作業。
+
 ## 本番（稼働中）
 - **独自ドメイン接続 完了**（Cloudflare ゾーン `meatup.love`・レジストラ＝ムームードメイン）
   - **https://meatup.love** … apex ＝ 2026（`meatup-2026`）
+  - **https://2026.meatup.love** … `meatup-2026`（2026-11-30 追加）
   - **https://2018.meatup.love** … `meatup-2018`
   - **https://2019-summer.meatup.love** … `meatup-2019-summer`
   - DNS は CNAME→`*.pages.dev`（全部 Proxied 🟠）。割当はハブ `deploy/routing.md` が正本。
   - `*.pages.dev`（例 `meatup-2026.pages.dev`）も従来通り生きている。
-- バックエンド: Firebase **`meatup-2026`**（Firestore `asia-northeast1`／Native、`firestore.rules` デプロイ済み）
+- バックエンド: Firebase **`meatup-2026`**（Firestore `asia-northeast1`／Native、`firestore.rules` デプロイ済み＝2026-11-30 から書き込み全面凍結。上の「アーカイブ化」節）
   - Auth: **Google ／ メールリンク（パスワードレス）**。**GitHub は廃止**（UI・lib とも削除）。
-  - 認可ドメイン: `localhost` / `*.firebaseapp.com` / `*.web.app` / `meatup-2026.pages.dev` / **`meatup.love`**
+  - 認可ドメイン: `localhost` / `*.firebaseapp.com` / `*.web.app` / `meatup-2026.pages.dev` / **`meatup.love`** / **`2026.meatup.love`**（2026-11-30 追加）
+  - 新規アカウント作成：**停止中**（2026-11-30、`disabledUserSignup=true`）
   - **認証メール改善（2026-06-19）**：ロケール=ja（日本語化）／公開名「MEATUP2026 運営 🍖」（%APP_NAME%）／
     **カスタム送信ドメイン `meatup.love`**（差出人 `noreply@meatup.love`・SPF/DKIM を Cloudflare DNS に設定済み）。
     ハマりどころとコマンドはメモ `idtk-auth-config-via-gcloud`（公開名は Console 専用・`customDomainState` API は当てにならない）。

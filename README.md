@@ -1,16 +1,12 @@
 <h1 align="center"><img src="public/og.png" width="640" alt="meatup 2026"></h1>
 
-<p align="center">
-お肉を囲む、ゆるい交流イベント meatup の 2026 年夏の回のサイト。<br>
+お肉を囲む、ゆるい交流イベント meatup の 2026 年夏の回のサイト。
 招待から参加登録、当日の会場ゲームまで、このサイトひとつで回した。
-</p>
 
-<p align="center">
-<b>2026-07-25（土）・東京 目黒</b><br>
-<a href="https://2026.meatup.love/">2026.meatup.love</a>
-</p>
+**2026-07-25（土）・東京 三宿**<br>
+[2026.meatup.love](https://2026.meatup.love/)
 
-<p align="center"><sub>2026-11-30 にアーカイブした。データは凍結され、新しい登録はできない。</sub></p>
+<sub>2026-11-30 にアーカイブした。データは凍結され、新しい登録はできない。</sub>
 
 ## 画面
 

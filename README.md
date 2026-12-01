@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# meatup 2026
 
-## Getting Started
+お肉を囲んでゆるく交流するイベント「meatup」の、2026 年夏の回（2026-07-25・東京都目黒区）のサイト。
+招待制の参加登録から、当日の会場で遊ぶ交流ゲームまでを、このサイトひとつで回した。
 
-First, run the development server:
+**https://2026.meatup.love/**
 
-```bash
+> 2026-11-30 にアーカイブ化した。データは凍結され、新しいアカウントは作れない。既存のアカウントでのログインと閲覧はできる。
+
+## サイトでできること
+
+告知から受付、当日の交流までの 3 つの画面。
+
+### 告知：招待状のようなトップページ
+
+<img src="docs/demo/top.gif" alt="スマホの縦画面のトップページ。赤い枠の招待状風のページを、冒頭の日時・会場から、参加者の集計（Data）までスクロールする" width="300">
+
+- 赤い枠で囲んだ招待状のような 1 枚のページ
+- 上から、日時・会場 → タイムテーブル → 参加者の集計（Data）→ 当日の仲間 → 会場 → 参加の流れ
+
+### 受付：主催者 1 人で回す管理画面
+
+<img src="docs/screenshots/admin.png" alt="スマホの縦画面の管理画面。参加者一覧の見出しの下に参加者カードが並び、各カードに性別・支払い済み・キャンセル受付の操作がある" width="300">
+
+- **招待リンクの発行** — 名前を入れたリンクを発行する。主催者のリンクから登録した人は、そのまま参加確定になる
+- **参加の承認** — 招待なしで申し込んだ人を確認して確定する
+- **入金の管理** — 参加者ごとに支払い済みを付ける
+- **名簿の書き出し** — 参加者一覧を CSV でダウンロードする
+
+### 当日：会場のスクリーンに育つソーシャルグラフ
+
+<img src="docs/demo/live-graph.gif" alt="会場のスクリーン。参加者どうしのつながりの線が増えて網が育ち、右上の順位が入れ替わっていく" width="720">
+
+会場交流ゲーム「Meat & Greet」。
+
+- 参加者どうしがスマホで相手の QR を読むと「つながり」ができ、会場のスクリーンに線が 1 本増える
+- つながった数で点を競う。誰にも明かされていない当たり（SSR）とつながると、点が大きく跳ねる
+- 終盤は順位を伏せ、最後に結果発表の演出で 1〜3 位を出す
+
+<p>
+  <img src="docs/screenshots/game-scan-nocamera.png" alt="参加者の端末のスキャン画面。カメラの枠、チケット番号の下 4 桁を入れる欄、「つなぐ」ボタンがある。カメラの枠には「カメラを使えません」と出ている" width="260">
+  <img src="docs/demo/live-reveal.gif" alt="会場のスクリーンの結果発表。表彰台の形で 1〜3 位の名前と点数が出る" width="460">
+</p>
+
+- **参加者の端末** — カメラで QR を読む。読めないときはチケット番号の下 4 桁でつなげる
+- **会場のスクリーンの結果発表** — 伏せていた順位を、表彰台の形で発表する
+
+当日は、603 本のつながりができた。
+
+※ 画像に写っている人名は、実在の参加者の名前ではない。
+
+## 作り
+
+### 機能と技術
+
+| 機能 | 技術 |
+|---|---|
+| サイト全体 | Next.js 16（静的書き出し）・React 19・TypeScript・Tailwind CSS v4。Cloudflare Pages で配信 |
+| ログイン | Firebase Authentication（Google・メールリンク） |
+| データと権限 | Cloud Firestore。誰が何を読み書きできるかは Firestore のルールで決め、ルールのテストで確かめる |
+| チケットごとの共有画像（OGP） | Cloudflare Pages Functions で、チケットごとに画像を作る |
+
+### 開発
+
+```sh
+npm install
+cp .env.local.example .env.local   # 値を入れる
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `npm run dev` — 開発用のサーバを起動する
+- `npm test` — 単体テスト（Vitest）
+- `npm run test:rules` — Firestore のエミュレーターを立て、ルールのテストを動かす
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+仕様・デプロイ・現状は [`docs/`](docs/) にある。
